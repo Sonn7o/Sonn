@@ -5,11 +5,11 @@
 
 #define RESOLVE(field, name)                                   \
     do {                                                       \
-        *(void**)(&out->field) = dlsym(unity_handle, name);     \
+        *(void**)(&out->field) = dlsym(unity_handle, name);    \
         if (!out->field) return __LINE__;                      \
     } while (0)
 
-int h2_il2cpp_load(void* h, H2Il2Cpp* out) {
+int h2_il2cpp_load(void* unity_handle, H2Il2Cpp* out) {
     memset(out, 0, sizeof(*out));
     RESOLVE(domain_get, "il2cpp_domain_get");
     RESOLVE(domain_assembly_open, "il2cpp_domain_assembly_open");
