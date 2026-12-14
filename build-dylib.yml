@@ -1,0 +1,34 @@
+name: build-dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'dylib/**'
+      - '.github/workflows/build-dylib.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build
+        run: bash dylib/build.sh dylib/build
+
+      - name: Verify
+        run: |
+          lipo -info dylib/build/libh2cheat.dylib
+          otool -D dylib/build/libh2cheat.dylib
+          ls -l dylib/build/libh2cheat.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libh2cheat
+          path: dylib/build/libh2cheat.dylib
+          if-no-files-found: error
