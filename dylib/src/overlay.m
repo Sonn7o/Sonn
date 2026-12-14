@@ -2,6 +2,13 @@
 #import "overlay.h"
 #import "h2config.h"
 #import <objc/runtime.h>
+#import <QuartzCore/QuartzCore.h>
+
+@interface H2MenuView ()
+- (BOOL)valueFor:(NSString*)key;
+- (void)switchChanged:(UISwitch*)sw;
+- (void)toggle;
+@end
 
 volatile int   g_esp = 1;
 volatile int   g_aim = 0;

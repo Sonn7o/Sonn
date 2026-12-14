@@ -1,4 +1,4 @@
-// h2cheat.m —— Harekat 2 Online 注入式外挂（Unity 6000.3.3f1 / il2cpp / PUN2）
+﻿// h2cheat.m —— Harekat 2 Online 注入式外挂（Unity 6000.3.3f1 / il2cpp / PUN2）
 // 构建：xcrun -sdk iphoneos clang -arch arm64 -dynamiclib …（见 build.sh）
 // 注入：LC_LOAD_DYLIB @executable_path/Frameworks/libh2cheat.dylib
 //
@@ -6,8 +6,10 @@
 //       不改任何机器码、不打 inline hook —— 重签后即可用，绕开 iOS 的 __TEXT 只读限制。
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <dlfcn.h>
 #import <math.h>
+#import <string.h>
 #import "il2cpp_api.h"
 #import "h2config.h"
 #import "overlay.h"
@@ -19,6 +21,10 @@ typedef struct { float x, y, z, w; } Q4;
 typedef struct { int key; int hidden; int fake; uint8_t active; uint8_t inited; } ObInt;      // 20B
 typedef struct { int key; int hidden; uint8_t old[4]; float fake; uint8_t active; uint8_t inited; } ObFloat; // 22B
 #pragma pack(pop)
+
+// ObscuredFloat 解码/编码：value = bitcast(hidden ^ key)
+static inline float i2f(int i) { float f; memcpy(&f, &i, 4); return f; }
+static inline int f2i(float f) { int i; memcpy(&i, &f, 4); return i; }
 
 static H2Il2Cpp A;
 static void* g_unity = NULL;
@@ -177,9 +183,9 @@ static void lockHealth(void* player) {
     if (!bx || !bc) return;
     ObFloat* mx = (ObFloat*)A.object_unbox(bx);
     ObFloat* cu = (ObFloat*)A.object_unbox(bc);
-    float v = *(float*)&(mx->hidden ^ mx->key);
+    float v = i2f(mx->hidden ^ mx->key);
     if (v <= 0) return;
-    cu->hidden = *(int*)&v ^ cu->key;
+    cu->hidden = f2i(v) ^ cu->key;
     cu->fake = v;
     cu->active = 1;
     cu->inited = 1;
@@ -319,8 +325,8 @@ static void tick(CADisplayLink* link) {
             if (mHealth && mMaxHealth) {
                 Il2CppObject* b1 = inv(mHealth, p, NULL);
                 Il2CppObject* b2 = inv(mMaxHealth, p, NULL);
-                if (b1) { ObFloat* o = (ObFloat*)A.object_unbox(b1); hp = *(float*)&(o->hidden ^ o->key); }
-                if (b2) { ObFloat* o = (ObFloat*)A.object_unbox(b2); mx = *(float*)&(o->hidden ^ o->key); }
+                if (b1) { ObFloat* o = (ObFloat*)A.object_unbox(b1); hp = i2f(o->hidden ^ o->key); }
+                if (b2) { ObFloat* o = (ObFloat*)A.object_unbox(b2); mx = i2f(o->hidden ^ o->key); }
             }
 
             [entries addObject:@{
